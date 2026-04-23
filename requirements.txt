@@ -1,0 +1,16 @@
+google-cloud-storage
+google-cloud-aiplatform
+pymongo
+dnspython
+Pillow
+google-cloud-video-transcoder
+google-auth
+langgraph
+watchdog
+numpy
+gTTS
+flask
+flask-cors
+werkzeug
+gunicorn
+APScheduler

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Video Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #2d3436;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 1000px;
+            height: 600px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Illustration Section (Left) */
+        .illustration {
+            flex: 1;
+            background-color: #e0e0e0;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .monsters-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            padding-bottom: 0;
+        }
+
+        /* Common Eye Styles */
+        .eye {
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .pupil {
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Monster 1 - Orange Tall */
+        .monster-1 {
+            width: 100px;
+            height: 350px;
+            background-color: #FF9F43;
+            border-radius: 50px 50px 0 0;
+            position: relative;
+            margin-right: -20px;
+            z-index: 2;
+        }
+
+        .monster-1 .eye {
+            width: 50px;
+            height: 50px;
+            top: 40px;
+            left: 25px;
+        }
+
+        .monster-1 .pupil {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Monster 2 - Purple Blob */
+        .monster-2 {
+            width: 180px;
+            height: 240px;
+            background-color: #a29bfe;
+            border-radius: 90px 90px 0 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .monster-2 .eye {
+            width: 70px;
+            height: 70px;
+            top: 60px;
+            left: 55px;
+        }
+
+        .monster-2 .pupil {
+            width: 25px;
+            height: 25px;
+        }
+
+        /* Monster 3 - Green Small */
+        .monster-3 {
+            width: 90px;
+            height: 120px;
+            background-color: #00b894;
+            border-radius: 20px 20px 0 0;
+            position: absolute;
+            bottom: 0;
+            left: 40px;
+            z-index: 3;
+        }
+
+        .monster-3 .eye-container {
+            display: flex;
+            gap: 5px;
+            position: absolute;
+            top: 30px;
+            left: 15px;
+        }
+
+        .monster-3 .eye {
+            position: relative;
+            width: 18px;
+            height: 18px;
+            box-shadow: none;
+        }
+
+        .monster-3 .pupil {
+            width: 8px;
+            height: 8px;
+        }
+
+        /* Monster 4 - Blue Blob */
+        .monster-4 {
+            width: 140px;
+            height: 100px;
+            background-color: #0984e3;
+            border-radius: 70px 70px 0 0;
+            position: absolute;
+            bottom: 0;
+            left: 160px;
+            z-index: 4;
+        }
+
+        .monster-4 .eye-container {
+            display: flex;
+            gap: 15px;
+            position: absolute;
+            top: 25px;
+            left: 35px;
+        }
+
+        .monster-4 .eye {
+            position: relative;
+            width: 30px;
+            height: 30px;
+        }
+
+        .monster-4 .pupil {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Monster 5 - Yellow Triangle-ish */
+        .monster-5 {
+            width: 0;
+            height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 100px solid #fdcb6e;
+            position: absolute;
+            bottom: 0;
+            left: 330px;
+            z-index: 3;
+        }
+        
+        /* Pseudo-element for eye on triangle since overflow:hidden cuts it off if absolute */
+        .monster-5::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 40px;
+            left: -10px;
+        }
+        
+        .monster-5-eye {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            bottom: 40px;
+            left: 368px; /* Manually positioned relative to container */
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .monster-5-eye .pupil {
+            width: 10px;
+            height: 10px;
+        }
+
+        /* Monster 6 - Pink Tall */
+        .monster-6 {
+            width: 60px;
+            height: 180px;
+            background-color: #ff7675;
+            border-radius: 30px 30px 0 0;
+            position: absolute;
+            bottom: 0;
+            right: 80px;
+            z-index: 2;
+        }
+
+        .monster-6 .eye {
+            width: 30px;
+            height: 30px;
+            top: 30px;
+            left: 15px;
+        }
+
+        .monster-6 .pupil {
+            width: 12px;
+            height: 12px;
+        }
+
+
+        /* Form Section (Right) */
+        .form-section {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: #636e72;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-bottom: 2px solid #dfe6e9;
+            font-size: 16px;
+            color: #2d3436;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-bottom-color: #6c5ce7;
+        }
+
+        .input-group input::placeholder {
+            color: #b2bec3;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: #636e72;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            color: #636e72;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #000;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .signup-link {
+            text-align: center;
+            font-size: 14px;
+            color: #636e72;
+            margin-top: 20px;
+        }
+
+        .signup-link a {
+            color: #2d3436;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Side: Monsters -->
+        <div class="illustration">
+            <div class="monsters-container">
+                <!-- Green Small -->
+                <div class="monster-3">
+                    <div class="eye-container">
+                        <div class="eye"><div class="pupil"></div></div>
+                        <div class="eye"><div class="pupil"></div></div>
+                        <div class="eye"><div class="pupil"></div></div>
+                    </div>
+                </div>
+
+                <!-- Orange Tall -->
+                <div class="monster-1">
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+
+                <!-- Blue Blob -->
+                <div class="monster-4">
+                     <div class="eye-container">
+                        <div class="eye"><div class="pupil"></div></div>
+                        <div class="eye"><div class="pupil"></div></div>
+                    </div>
+                </div>
+
+                <!-- Purple Blob -->
+                <div class="monster-2">
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+                
+                 <!-- Yellow Triangle (Manual placement for simplicity) -->
+                <div class="monster-5"></div>
+                <div class="monster-5-eye"><div class="pupil"></div></div>
+
+                <!-- Pink Tall -->
+                <div class="monster-6">
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="form-section">
+            <h1>Welcome back!</h1>
+            <p class="subtitle">Please enter your details</p>
+
+            <form action="{{ url_for('login') if 'login' in config else '/login' }}" method="POST">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="name@company.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="........" required>
+                </div>
+
+                <div class="actions">
+                    <label class="remember-me">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Log in</button>
+
+                <div class="signup-link">
+                    Don't have an account? <a href="/sign">Sign Up</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            const eyes = document.querySelectorAll('.eye, .monster-5-eye');
+            
+            eyes.forEach(eye => {
+                const pupil = eye.querySelector('.pupil');
+                if (!pupil) return;
+
+                const rect = eye.getBoundingClientRect();
+                const eyeCenterX = rect.left + rect.width / 2;
+                const eyeCenterY = rect.top + rect.height / 2;
+
+                const angle = Math.atan2(e.clientY - eyeCenterY, e.clientX - eyeCenterX);
+                
+                // Distance constraint to keep pupil inside eye
+                const maxDistance = rect.width / 4; 
+                const distance = Math.min(maxDistance, Math.hypot(e.clientX - eyeCenterX, e.clientY - eyeCenterY) / 5);
+
+                const pupilX = Math.cos(angle) * distance;
+                const pupilY = Math.sin(angle) * distance;
+
+                pupil.style.transform = `translate(${pupilX}px, ${pupilY}px)`;
+            });
+        });
+    </script>
+</body>
+</html>

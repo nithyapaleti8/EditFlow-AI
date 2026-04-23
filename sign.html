@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - AI Video Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #2d3436;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 1000px;
+            height: 650px; /* Slightly taller for more fields */
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Illustration Section (Left) */
+        .illustration {
+            flex: 1;
+            background-color: #dff9fb; /* Different background color */
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .monsters-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 15px;
+            padding-bottom: 0;
+        }
+
+        /* Common Eye Styles */
+        .eye {
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .pupil {
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Monster 1 - Red Tall */
+        .monster-1 {
+            width: 90px;
+            height: 300px;
+            background-color: #ff6b6b;
+            border-radius: 45px 45px 0 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .monster-1 .eye {
+            width: 40px;
+            height: 40px;
+            top: 50px;
+            left: 25px;
+        }
+        
+        .monster-1 .pupil { width: 15px; height: 15px; }
+
+        /* Monster 2 - Blue Wide */
+        .monster-2 {
+            width: 160px;
+            height: 140px;
+            background-color: #54a0ff;
+            border-radius: 50% 50% 0 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .monster-2 .eye-container {
+            display: flex;
+            gap: 20px;
+            position: absolute;
+            top: 40px;
+            left: 35px;
+        }
+
+        .monster-2 .eye {
+            position: relative;
+            width: 35px;
+            height: 35px;
+        }
+        
+        .monster-2 .pupil { width: 12px; height: 12px; }
+
+        /* Monster 3 - Yellow Spike */
+        .monster-3 {
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 120px solid #feca57;
+            position: relative;
+            z-index: 3;
+            margin-bottom: 0;
+        }
+        
+        .monster-3-eye {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            bottom: 40px; /* Relative to container bottom effectively */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .monster-3-eye .pupil { width: 10px; height: 10px; }
+
+        /* Form Section (Right) */
+        .form-section {
+            flex: 1;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: #636e72;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 0;
+            border: none;
+            border-bottom: 2px solid #dfe6e9;
+            font-size: 16px;
+            color: #2d3436;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-bottom-color: #1dd1a1;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #000;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 14px;
+            color: #636e72;
+            margin-top: 20px;
+        }
+
+        .login-link a {
+            color: #2d3436;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Side: Monsters -->
+        <div class="illustration">
+            <div class="monsters-container">
+                <!-- Monster 1 -->
+                <div class="monster-1">
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+
+                <!-- Monster 3 (Triangle) -->
+                <div style="position: relative;">
+                    <div class="monster-3"></div>
+                    <div class="monster-3-eye"><div class="pupil"></div></div>
+                </div>
+
+                <!-- Monster 2 -->
+                <div class="monster-2">
+                     <div class="eye-container">
+                        <div class="eye"><div class="pupil"></div></div>
+                        <div class="eye"><div class="pupil"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Signup Form -->
+        <div class="form-section">
+            <h1>Create Account</h1>
+            <p class="subtitle">Join us to create amazing AI videos</p>
+
+            <form action="{{ url_for('signup') if 'signup' in config else '/signup' }}" method="POST">
+                <div class="input-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="name@company.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Min. 8 characters" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Sign Up</button>
+                
+                <div class="login-link">
+                    Already have an account? <a href="/login">Log In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            const eyes = document.querySelectorAll('.eye, .monster-3-eye');
+            
+            eyes.forEach(eye => {
+                const pupil = eye.querySelector('.pupil');
+                if (!pupil) return;
+
+                const rect = eye.getBoundingClientRect();
+                const eyeCenterX = rect.left + rect.width / 2;
+                const eyeCenterY = rect.top + rect.height / 2;
+
+                const angle = Math.atan2(e.clientY - eyeCenterY, e.clientX - eyeCenterX);
+                
+                // Distance constraint
+                const maxDistance = rect.width / 4; 
+                const distance = Math.min(maxDistance, Math.hypot(e.clientX - eyeCenterX, e.clientY - eyeCenterY) / 5);
+
+                const pupilX = Math.cos(angle) * distance;
+                const pupilY = Math.sin(angle) * distance;
+
+                pupil.style.transform = `translate(${pupilX}px, ${pupilY}px)`;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Studio - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #e2e8f0; }
+
+        /* Glassmorphism & Gradients */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-link {
+            transition: all 0.2s ease;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .hero-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            transition: all 0.3s ease;
+        }
+        .hero-input:focus-within {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .avatar-option {
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+        .avatar-option:hover {
+            transform: scale(1.1);
+        }
+        .avatar-option.selected {
+            border-color: #6366f1;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Modal Animation */
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active { opacity: 1; transform: scale(1); transition: all 0.2s ease-out; }
+        .modal-exit { opacity: 1; transform: scale(1); }
+        .modal-exit-active { opacity: 0; transform: scale(0.95); transition: all 0.2s ease-in; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%; border-top: 3px solid #6366f1;
+            width: 20px; height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Full Screen Loader Overlay */
+        #global-loader {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+        }
+
+        /* Range Slider */
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 16px; height: 16px; background: #6366f1; border-radius: 50%; cursor: pointer;
+        }
+        .slider-track { -webkit-appearance: none; width: 100%; height: 4px; background: #334155; border-radius: 2px; }
+
+        /* Timeline New Styles */
+        .timeline-clip-new {
+            background: rgba(30, 41, 59, 0.5);
+            border: 2px solid #818cf8; /* Indigo-400 */
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .timeline-clip-new:hover {
+            border-color: #a5b4fc; /* Indigo-300 */
+            background: rgba(49, 46, 129, 0.4);
+        }
+        
+                            .dialog-enter { transform: scale(0.95); opacity: 0; }        .dialog-enter-active { transform: scale(1); opacity: 1; transition: all 0.2s ease-out; }
+        
+        /* Hidden state for inputs we use for storage */
+        .hidden-storage { display: none !important; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 flex-shrink-0 border-r border-slate-800 bg-[#020617] flex flex-col justify-between z-20">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">AI</div>
+                <span class="font-bold text-lg tracking-tight">AI Studio</span>
+            </div>
+            <nav class="space-y-2">
+                <a href="#" onclick="showView('dashboard')" id="nav-dashboard" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 text-sm font-medium cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Assets Library
+                </a>
+                <a href="#" onclick="showView('projects')" id="nav-projects" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 text-sm font-medium cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                    Projects
+                </a>
+                <a href="#" onclick="openProfileModal()" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 text-sm font-medium cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Settings
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <button onclick="openProfileModal()" class="flex items-center gap-3 w-full hover:bg-slate-800/50 p-2 rounded-xl transition-colors text-left">
+                <img id="sidebar-avatar" src="{{ user.avatar_url }}" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-indigo-500/30">
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate" id="sidebar-username">{{ user.username }}</p>
+                    <p class="text-xs text-slate-400 truncate">{{ 'Pro Active' if user.pro_active else 'Free Plan' }}</p>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 relative overflow-hidden bg-gradient-to-br from-[#020617] via-[#0f172a] to-[#1e1b4b]">
+        
+        <!-- LOADER -->
+        <div id="global-loader" class="absolute inset-0 z-50 hidden flex flex-col items-center justify-center bg-[#020617]/90 backdrop-blur-sm">
+            <div class="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+            <h3 class="text-xl font-bold text-white tracking-wide" id="loader-text">Processing...</h3>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="view-dashboard" class="w-full h-full p-8 overflow-y-auto custom-scrollbar">
+            <header class="flex justify-between items-center mb-16">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-1">Hello, <span class="text-indigo-400">{{ user.username }}</span></h2>
+                    <p class="text-slate-400">Ignite your creativity with AI-powered video engineering.</p>
+                </div>
+                <button onclick="startNewProject()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg">
+                    Start New Project
+                </button>
+            </header>
+
+            <section class="mt-8">
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-6">Recent Projects</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for project in recent_projects %}
+                    <div class="group relative aspect-video bg-slate-800 rounded-xl overflow-hidden cursor-pointer border border-slate-700/50" onclick='loadProject({{ project|tojson|safe }})'>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 z-50">
+                            <button onclick="deleteProject(event, '{{ project.id }}', '{{ project.filename }}')" class="p-1.5 bg-black/60 hover:bg-red-500 rounded-full text-white transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                        {% if project.url %}
+                        <video src="{{ project.url }}#t=1.0" class="w-full h-full object-cover opacity-60 group-hover:opacity-100"></video>
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-900/50 to-purple-900/50 opacity-60 group-hover:opacity-100">
+                            <svg class="w-12 h-12 text-indigo-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                        </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent p-4 flex flex-col justify-end">
+                            <h4 class="font-bold text-white text-sm truncate">{{ project.name }}</h4>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- EDITOR -->
+        <div id="view-projects" class="w-full h-full hidden flex flex-col">
+            <header class="h-14 border-b border-slate-800 bg-[#020617]/50 backdrop-blur flex items-center justify-between px-6 flex-shrink-0">
+                <div class="flex items-center gap-4 flex-grow">
+                    <button onclick="showView('dashboard')" class="text-slate-400 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </button>
+                    <input type="text" id="project-name" value="Untitled Project" class="bg-transparent text-sm font-semibold text-slate-200 focus:outline-none w-64">
+                </div>
+                <div class="flex items-center gap-3">
+                     <button onclick="saveProject()" class="text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-slate-800">Save</button>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-6 relative custom-scrollbar">
+                <div id="stage-studio" class="w-full flex flex-col gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        
+                        <!-- TOOLS -->
+                        <div class="lg:col-span-3 glass-panel rounded-xl flex flex-col overflow-hidden h-[85vh]">
+                            <div class="flex border-b border-slate-800 bg-black/20 shrink-0">
+                                <button class="flex-1 py-3 text-[10px] font-bold text-indigo-400 border-b-2 border-indigo-500 tab-btn" onclick="switchTab('assets', event)">ASSETS</button>
+                                <button class="flex-1 py-3 text-[10px] font-bold text-slate-500 border-b-2 border-transparent tab-btn" onclick="switchTab('ai', event)">AI DIRECTOR</button>
+                                <button class="flex-1 py-3 text-[10px] font-bold text-slate-500 border-b-2 border-transparent tab-btn" onclick="switchTab('edit', event)">EDIT</button>
+                            </div>
+                            
+                            <div class="p-5 overflow-y-auto flex-grow">
+                                <div id="tab-assets" class="tab-content space-y-4">
+                                    <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl h-24 flex flex-col items-center justify-center cursor-pointer bg-slate-800/30">
+                                        <input type="file" id="file-input" multiple accept=".mp4,.mov" class="hidden">
+                                        <span class="text-[10px] text-slate-400">Upload Media</span>
+                                    </div>
+                                    <div id="upload-progress-container" class="hidden">
+                                        <div class="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
+                                            <div id="upload-bar" class="bg-indigo-500 h-full w-0"></div>
+                                        </div>
+                                        <div id="upload-percentage" class="text-[8px] text-right mt-1">0%</div>
+                                    </div>
+                                    <div class="pt-2">
+                                        <h4 class="text-[10px] font-bold text-slate-500 uppercase mb-2">Videos</h4>
+                                        <div id="file-list" class="space-y-1 text-xs text-slate-400"></div>
+                                    </div>
+                                </div>
+
+                                <div id="tab-ai" class="tab-content hidden space-y-4">
+                                    <label class="text-[10px] font-bold text-slate-500 uppercase">Prompt</label>
+                                    <textarea id="assembly-prompt" rows="8" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white resize-none"></textarea>
+                                    <button id="btn-assemble" class="bg-indigo-600 hover:bg-indigo-500 text-white w-full py-3 rounded-xl font-bold text-xs">Initialize Assembly</button>
+                                </div>
+
+                                <div id="tab-edit" class="tab-content hidden space-y-6">
+                                    <div class="space-y-3">
+                                        <label class="text-[10px] font-bold text-indigo-400 uppercase">Aspect Ratio</label>
+                                        <div class="flex bg-slate-900 p-1 rounded-lg border border-slate-700">
+                                            <button onclick="setRatio('16:9')" class="ratio-btn flex-1 py-1.5 rounded-md text-[10px] font-bold text-white bg-indigo-600 transition-all" data-ratio="16:9">16:9</button>
+                                            <button onclick="setRatio('9:16')" class="ratio-btn flex-1 py-1.5 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition-all" data-ratio="9:16">9:16</button>
+                                            <button onclick="setRatio('1:1')" class="ratio-btn flex-1 py-1.5 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition-all" data-ratio="1:1">1:1</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="h-px bg-slate-800"></div>
+
+                                    <div class="space-y-4">
+                                        <label class="text-[10px] font-bold text-indigo-400 uppercase">AI Color Grading</label>
+                                        <div class="flex gap-2">
+                                            <input type="text" id="style-req" placeholder="e.g. 'Cinematic Teal'" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">
+                                            <button onclick="generateLook()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 rounded text-[10px] font-bold">APPLY</button>
+                                        </div>
+                                        <div class="text-[9px] text-slate-500 italic">Type a mood or style and let AI adjust the filters.</div>
+                                    </div>
+
+                                    <div class="h-px bg-slate-800"></div>
+
+                                    <div class="space-y-3">
+                                        <label class="text-[10px] font-bold text-indigo-400 uppercase">Text Overlay</label>
+                                        <input type="text" id="text-content" placeholder="Enter Title..." class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white">
+                                        <div class="flex gap-2">
+                                            <input type="color" id="text-color" value="#ffffff" class="w-8 h-8 bg-slate-900 p-0.5 rounded cursor-pointer">
+                                            <input type="range" id="text-size" min="10" max="200" value="60" class="slider-track self-center">
+                                        </div>
+                                        <div class="text-[10px] text-slate-500 italic text-center">Drag text to move. Scroll to resize. Shift+Scroll to rotate.</div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <label class="text-[10px] font-bold text-indigo-400 uppercase">Filters</label>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Contrast</span><input type="range" id="contrast" min="0" max="200" value="100" class="slider-track"></div>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Saturation</span><input type="range" id="saturation" min="0" max="200" value="100" class="slider-track"></div>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Brightness</span><input type="range" id="brightness" min="-100" max="100" value="0" class="slider-track"></div>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Hue</span><input type="range" id="hue" min="0" max="360" value="0" class="slider-track"></div>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Blur</span><input type="range" id="blur" min="0" max="20" value="0" class="slider-track"></div>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Sepia</span><input type="range" id="sepia" min="0" max="100" value="0" class="slider-track"></div>
+                                        <div class="space-y-1"><span class="text-[8px] uppercase text-slate-500">Vignette</span><input type="range" id="vignette" min="0" max="100" value="0" class="slider-track"></div>
+                                    </div>
+                                    <!-- Storage -->
+                                    <input type="hidden" id="text-x" value="50"><input type="hidden" id="text-y" value="50"><input type="hidden" id="text-rotation" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                                                <!-- PREVIEW & TIMELINE -->
+                                                <div class="lg:col-span-9 flex flex-col gap-4">
+                                                    
+                                                    <!-- 1. VIDEO PREVIEW AREA -->
+                                                    <div class="glass-panel h-[50vh] rounded-xl relative flex items-center justify-center bg-black overflow-hidden group">
+                                                        <canvas id="preview-canvas" class="bg-black border border-slate-800 max-w-full max-h-full object-contain shadow-2xl"></canvas>
+                                                        <video id="source-video" class="hidden" crossorigin="anonymous" playsinline loop></video>
+                                                        <audio id="background-audio" crossorigin="anonymous" preload="auto"></audio>
+                                                        
+                                                        <button onclick="togglePlay()" class="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 hover:opacity-100 z-20">
+                                                            <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                                        </button>
+                                                    </div>
+                        
+                                                    <!-- 2. PLAYER CONTROLS (Seek bar & Actions) -->
+                                                    <div class="glass-panel rounded-xl p-4 flex items-center gap-4">
+                                                        <button onclick="togglePlay()" class="w-8 h-8 rounded-full bg-slate-700 text-white flex items-center justify-center">▶</button>
+                                                        <input type="range" id="seek-bar" min="0" max="100" value="0" class="slider-track flex-grow">
+                                                        <span id="time-display" class="text-xs font-mono text-slate-400">00:00 / 00:00</span>
+                                                        
+                                                        <button onclick="resetToOriginal()" id="btn-reset-original" class="hidden text-[10px] text-indigo-400 hover:text-white font-bold px-3 py-1.5 border border-indigo-500/50 rounded hover:bg-indigo-500/20 transition-colors">
+                                                            ↺ RESET TO AI CUT
+                                                        </button>
+                                                        <button onclick="downloadAssembledClip()" id="btn-download-ai-clip" class="hidden text-[10px] text-slate-400 hover:text-indigo-400 font-bold px-3 py-1.5 border border-slate-600 rounded hover:bg-slate-800 transition-colors">
+                                                            ⬇ DOWNLOAD AI CUT
+                                                        </button>
+                                                        <button onclick="exportVideo()" class="bg-indigo-600 text-white px-4 py-1.5 rounded text-xs font-bold shadow-lg shadow-indigo-500/20">RECORD / EXPORT</button>
+                                                    </div>
+                                                    
+                                                    <!-- 3. TIMELINE AREA -->
+                                                    <div class="glass-panel rounded-xl h-64 flex flex-col overflow-hidden relative border border-slate-700/50 bg-[#0f172a]/80">
+                                                        <div class="h-10 border-b border-slate-700/50 flex items-center px-4 justify-between bg-slate-900/50">
+                                                            <span class="text-xs font-mono text-indigo-400" id="timeline-time-display">00:00</span>
+                                                        </div>
+                                                        <div class="flex-1 overflow-x-auto relative" id="timeline-container">
+                                                            <div id="timeline-content" class="min-w-full h-full relative">
+                                                                <div class="h-8 border-b border-slate-800 relative bg-slate-900/30" id="timeline-ruler"></div>
+                                                                <div class="py-2 space-y-3 px-2">
+                                                                    <div id="playhead" class="absolute top-0 bottom-0 w-px bg-red-500 z-50 pointer-events-none transition-all" style="left: 0%;"></div>
+                                                                    
+                                                                    <!-- Video Track -->
+                                                                    <div class="relative">
+                                                                        <div class="flex items-center gap-2 mb-1">
+                                                                            <span class="text-[10px] font-bold text-slate-500 uppercase">Video</span>
+                                                                            <button onclick="toggleMute()" id="mute-btn" class="text-slate-500 hover:text-white" title="Mute Original Audio">
+                                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                                                                            </button>
+                                                                        </div>
+                                                                        <div class="h-16 bg-slate-800/40 rounded-lg flex items-center gap-1 overflow-hidden" id="video-clips-container"></div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Bottom Actions -->
+                                                        <div class="h-8 border-t border-slate-700/50 bg-slate-900/30 flex items-center px-4 justify-end">
+                                                              <button onclick="downloadFrames()" class="text-[10px] text-slate-400 hover:text-indigo-400 font-medium flex items-center gap-1 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                                                Download Segmented Clips
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>                    </div>
+                </div>
+             </div>
+        </div>
+    </main>
+
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeProfileModal()"></div>
+        <div class="relative bg-[#0f172a] border border-slate-700 w-[500px] rounded-2xl p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">Profile</h2>
+            <div class="flex items-center gap-6 mb-8">
+                <div class="relative group">
+                    <img id="modal-avatar-preview" src="{{ user.avatar_url }}" class="w-20 h-20 rounded-full border-2 border-slate-600 object-cover">
+                    <div id="avatar-overlay" class="absolute inset-0 rounded-full bg-black/60 hidden flex items-center justify-center cursor-pointer" onclick="toggleAvatarSelection()">📸</div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white" id="display-name">{{ user.username }}</h3>
+                    <input type="text" id="edit-name-input" value="{{ user.username }}" class="hidden bg-slate-900 border border-indigo-500 rounded px-3 py-1 text-white w-full focus:outline-none">
+                    <p class="text-slate-400 text-sm mt-1">{{ user.account_type }}</p>
+                </div>
+            </div>
+            
+            <!-- Avatar Selection Grid -->
+            <div id="avatar-selection-area" class="hidden mb-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Select New Avatar</h4>
+                <div class="grid grid-cols-6 gap-3 justify-items-center" id="avatar-grid"></div>
+            </div>
+
+            <div class="flex justify-between gap-3 pt-4 border-t border-slate-700/50">
+                <div id="save-cancel-actions" class="hidden flex gap-2">
+                    <button onclick="saveProfileChanges()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold">Save</button>
+                    <button onclick="toggleEditMode()" class="px-3 py-1.5 border border-slate-600 text-slate-400 hover:text-white rounded-lg text-sm">Cancel</button>
+                </div>
+                <button id="edit-profile-btn" onclick="toggleEditMode()" class="px-4 py-2 border border-slate-600 text-slate-300 rounded-lg text-sm">Edit Profile</button>
+                
+                <div class="flex gap-2">
+                    <button onclick="signOut()" class="text-red-400 hover:text-red-300 font-medium text-sm">Sign Out</button>
+                    <button onclick="closeProfileModal()" class="px-6 py-2 bg-white text-black rounded-lg font-bold">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM DIALOG MODAL -->
+    <div id="custom-dialog" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="dialog-overlay"></div>
+        <div class="relative bg-[#0f172a] border border-slate-700 w-full max-w-sm rounded-2xl shadow-2xl transform transition-all duration-200 scale-95 opacity-0" id="dialog-content">
+            <div class="p-6">
+                <div id="dialog-icon" class="w-12 h-12 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 mb-4 mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-white text-center mb-2" id="dialog-title">Notification</h3>
+                <p class="text-slate-400 text-sm text-center leading-relaxed" id="dialog-message">Message goes here.</p>
+            </div>
+            <div class="flex border-t border-slate-800 p-3 gap-3">
+                <button id="dialog-cancel-btn" class="flex-1 px-4 py-2 border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl text-sm font-medium transition-colors hidden">Cancel</button>
+                <button id="dialog-ok-btn" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="server-session-id" value="{{ session_id }}">
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- CUSTOM DIALOGS ---
+        function showAlert(message, title = "Notification") {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('custom-dialog');
+                const content = document.getElementById('dialog-content');
+                document.getElementById('dialog-title').innerText = title;
+                document.getElementById('dialog-message').innerText = message;
+                document.getElementById('dialog-cancel-btn').classList.add('hidden');
+                
+                const okBtn = document.getElementById('dialog-ok-btn');
+                okBtn.innerText = "OK";
+                
+                const close = () => {
+                    content.classList.add('scale-95', 'opacity-0');
+                    setTimeout(() => {
+                        dialog.classList.add('hidden');
+                        resolve();
+                    }, 200);
+                };
+                
+                okBtn.onclick = close;
+                
+                dialog.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            });
+        }
+
+        function showConfirm(message, title = "Confirm Action") {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('custom-dialog');
+                const content = document.getElementById('dialog-content');
+                document.getElementById('dialog-title').innerText = title;
+                document.getElementById('dialog-message').innerText = message;
+                
+                const cancelBtn = document.getElementById('dialog-cancel-btn');
+                const okBtn = document.getElementById('dialog-ok-btn');
+                
+                cancelBtn.classList.remove('hidden');
+                okBtn.innerText = "Confirm";
+                
+                const handle = (result) => {
+                    content.classList.add('scale-95', 'opacity-0');
+                    setTimeout(() => {
+                        dialog.classList.add('hidden');
+                        resolve(result);
+                    }, 200);
+                };
+                
+                okBtn.onclick = () => handle(true);
+                cancelBtn.onclick = () => handle(false);
+                
+                dialog.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            });
+        }
+
+        // --- UI & STATE ---
+        let currentSegments = [];
+        let currentProjectId = null; // Track ID to enable updates/renaming
+        let sourceVideoFilename = "";
+        let finalVideoUrl = "";
+        const audioEl = document.getElementById('background-audio');
+
+        // Navigation
+        function showView(viewId) {
+            document.querySelectorAll('[id^="view-"]').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            const navItem = document.getElementById(`nav-${viewId}`);
+            if(navItem) navItem.classList.add('active');
+        }
+
+        function switchTab(tab, e) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('text-indigo-400', 'border-indigo-500');
+                b.classList.add('text-slate-500', 'border-transparent');
+            });
+            const target = e ? e.target : document.querySelector(`.tab-btn[onclick*="'${tab}'"]`);
+            if(target) {
+                target.classList.remove('text-slate-500', 'border-transparent');
+                target.classList.add('text-indigo-400', 'border-indigo-500');
+            }
+        }
+
+        // Project Management
+        function startNewProject() {
+            showView('projects');
+            const video = document.getElementById('source-video');
+            video.pause();
+            video.src = "";
+            video.load();
+            audioEl.src = ""; // Reset audio
+            
+            const ctx = document.getElementById('preview-canvas').getContext('2d');
+            ctx.clearRect(0, 0, 1920, 1080);
+            
+            sourceVideoFilename = "";
+            finalVideoUrl = "";
+            currentSegments = [];
+            currentProjectId = null; // Reset ID for new project
+            
+            document.getElementById('project-name').value = "Untitled Project";
+            document.getElementById('assembly-prompt').value = "";
+            document.getElementById('text-content').value = "";
+            
+            document.getElementById('btn-reset-original').classList.add('hidden');
+            document.getElementById('btn-download-ai-clip').classList.add('hidden');
+            
+            loadTimeline([]);
+            switchTab('ai');
+        }
+
+        function loadProject(project) {
+            showView('projects');
+            sourceVideoFilename = project.filename;
+            finalVideoUrl = project.url;
+            currentSegments = project.config?.segments || [];
+            currentProjectId = project.id; // Set ID to enable updates
+            
+            document.getElementById('project-name').value = project.name || 'Untitled Project';
+            const video = document.getElementById('source-video');
+            video.src = project.url;
+            video.load();
+            
+            // Restore Audio if exists (need backend support for this later, temp fix)
+            if(project.config && project.config.audio) {
+                // audioEl.src = project.config.audio; 
+            }
+            
+            if (project.url) {
+                document.getElementById('btn-reset-original').classList.remove('hidden');
+                document.getElementById('btn-download-ai-clip').classList.remove('hidden');
+            }
+            
+            loadTimeline(currentSegments);
+            switchTab('edit');
+        }
+
+        // Timeline
+        function initTimelineRuler() {
+            const ruler = document.getElementById('timeline-ruler');
+            if(!ruler) return;
+            ruler.innerHTML = '';
+            const tickCount = Math.floor(ruler.clientWidth / 100);
+            for(let i=0; i<=tickCount; i++) {
+                const tick = document.createElement('div');
+                tick.className = "absolute bottom-0 border-l border-slate-600 h-2 text-[8px] pl-1 pt-3";
+                tick.style.left = `${(i / tickCount) * 100}%`;
+                tick.innerText = (i * 5) + 's'; 
+                ruler.appendChild(tick);
+            }
+        }
+
+                        async function loadTimeline(segments) {
+                            const container = document.getElementById('video-clips-container');
+                            if(!container) return;
+                            container.innerHTML = '';
+                            if (segments.length > 0) {
+                                segments.forEach((seg, idx) => {
+                                                                        const videoUrl = typeof seg === 'string' ? seg : seg.url; // fallback for older strings
+                                                                        const div = document.createElement('div');
+                                                                        div.className = "timeline-clip-new flex-1 h-full min-w-[100px]";      
+                                                                        div.innerHTML = `<video src="${videoUrl}" autoplay loop muted playsinline class="w-full h-full object-cover opacity-80 group-hover:opacity-100"></video>
+                                                                                         <span class="absolute bottom-1 left-1 bg-white/20 text-white text-[8px] font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">${idx+1}</span>`;
+                                                                        div.onclick = (e) => {
+                                                                            e.stopPropagation();                                        const video = document.getElementById('source-video');
+                                        video.src = videoUrl; 
+                                        video.load(); 
+                                        video.play(); 
+                                    };
+                                    container.appendChild(div);
+                                });        
+                        // Add "+" Button
+                        const addBtn = document.createElement('div');
+                        addBtn.className = "h-full w-12 bg-slate-700/50 hover:bg-slate-700 rounded-lg flex items-center justify-center cursor-pointer transition-colors border-2 border-dashed border-slate-600";
+                        addBtn.innerHTML = `<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>`;
+                        addBtn.onclick = () => document.getElementById('file-input').click();
+                        container.appendChild(addBtn);
+        
+                    } else {
+                        container.innerHTML = `<div class="text-xs text-slate-500 italic p-4 w-full text-center">No segments yet</div>`;
+                    }
+                    initTimelineRuler();
+                }        
+        // Audio Logic
+        function toggleMute() {
+            const video = document.getElementById('source-video');
+            video.muted = !video.muted;
+            const btn = document.getElementById('mute-btn');
+            btn.classList.toggle('text-red-500', video.muted);
+            btn.classList.toggle('text-slate-500', !video.muted);
+        }
+        
+        // Ratio Logic
+        let currentRatio = "16:9";
+        function setRatio(ratio) {
+            currentRatio = ratio;
+            // Update Buttons
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                if(btn.dataset.ratio === ratio) {
+                    btn.classList.remove('text-slate-400', 'hover:text-white');
+                    btn.classList.add('text-white', 'bg-indigo-600');
+                } else {
+                    btn.classList.add('text-slate-400', 'hover:text-white');
+                    btn.classList.remove('text-white', 'bg-indigo-600');
+                }
+            });
+            
+            // Force CSS Aspect Ratio to match the canvas internal ratio
+            const canvas = document.getElementById('preview-canvas');
+            if (ratio === "16:9") { canvas.style.aspectRatio = "16/9"; canvas.style.height = "100%"; canvas.style.width = "auto"; }
+            else if (ratio === "9:16") { canvas.style.aspectRatio = "9/16"; canvas.style.height = "100%"; canvas.style.width = "auto"; }
+            else if (ratio === "1:1") { canvas.style.aspectRatio = "1/1"; canvas.style.height = "100%"; canvas.style.width = "auto"; }
+            
+            draw(); // Redraw canvas with new ratio logic (handled in draw function)
+        }
+
+        // Profile Modal
+        let isEditMode = false;
+        let tempAvatar = "";
+        function openProfileModal() {
+            const modal = document.getElementById('profile-modal');
+            modal.classList.remove('hidden');
+            renderAvatarGrid();
+        }
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            
+            // Toggle Buttons
+            document.getElementById('edit-profile-btn').classList.toggle('hidden');
+            document.getElementById('save-cancel-actions').classList.toggle('hidden');
+            
+            // Toggle Inputs
+            const nameDisplay = document.getElementById('display-name');
+            const nameInput = document.getElementById('edit-name-input');
+            const avatarOverlay = document.getElementById('avatar-overlay');
+            
+            if (isEditMode) {
+                nameDisplay.classList.add('hidden');
+                nameInput.classList.remove('hidden');
+                avatarOverlay.classList.remove('hidden');
+                nameInput.value = nameDisplay.innerText;
+            } else {
+                nameDisplay.classList.remove('hidden');
+                nameInput.classList.add('hidden');
+                avatarOverlay.classList.add('hidden');
+                document.getElementById('avatar-selection-area').classList.add('hidden');
+            }
+        }
+
+        function signOut() {
+            window.location.href = "/logout";
+        }
+        function toggleAvatarSelection() {
+            document.getElementById('avatar-selection-area').classList.toggle('hidden');
+        }
+
+        function renderAvatarGrid() {
+            const grid = document.getElementById('avatar-grid');
+            grid.innerHTML = '';
+            ['Felix', 'Aneka', 'Willow', 'Bella', 'Jack', 'Avery'].forEach(seed => {
+                const url = `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}`;
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = "w-12 h-12 rounded-full cursor-pointer border-2 border-transparent hover:border-indigo-500";
+                img.onclick = () => { tempAvatar = url; document.getElementById('modal-avatar-preview').src = url; };
+                grid.appendChild(img);
+            });
+        }
+
+        function showLoader(text) {
+            document.getElementById('loader-text').innerText = text;
+            document.getElementById('global-loader').classList.remove('hidden');
+        }
+        function hideLoader() {
+            document.getElementById('global-loader').classList.add('hidden');
+        }
+        
+        // --- API & NETWORKING ---
+        const sessionId = document.getElementById('server-session-id').value;
+
+        async function apiPost(url, data) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            return res.json();
+        }
+
+        // Upload Logic
+        function setupUpload() {
+            const fileInput = document.getElementById('file-input');
+            const dropZone = document.getElementById('drop-zone');
+            
+            if(!fileInput) return;
+            
+            // Trigger file input when clicking the drop zone
+            if (dropZone) {
+                dropZone.addEventListener('click', () => fileInput.click());
+            }
+
+            fileInput.addEventListener('change', async () => {
+                if (fileInput.files.length === 0) return;
+                
+                switchTab('assets');
+                const fileList = document.getElementById('file-list');
+                const progressContainer = document.getElementById('upload-progress-container');
+                const progressBar = document.getElementById('upload-bar');
+                const progressText = document.getElementById('upload-percentage');
+                
+                // Initialize UI items
+                const files = Array.from(fileInput.files);
+                files.forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = "flex items-center gap-2 text-[10px] text-slate-300 py-1 border-b border-slate-800/50 last:border-0";
+                    // Use a unique ID based on name + timestamp to avoid collision
+                    const uid = f.name.replace(/\W/g, '') + '-' + Date.now();
+                    f.uid = uid; // Tag file object
+                    
+                    div.innerHTML = `
+                    <div class="w-3 h-3 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin flex-shrink-0" id="spinner-${uid}"></div>
+                    <span class="truncate flex-grow">${f.name}</span>
+                    <span class="text-[8px] text-slate-500" id="status-${uid}">0%</span>
+                    `;
+                    fileList.appendChild(div);
+                });
+
+                progressContainer.classList.remove('hidden');
+                
+                // Track aggregate progress
+                let totalBytes = files.reduce((acc, f) => acc + f.size, 0);
+                let loadedBytes = 0;
+
+                // Upload Function
+                const uploadFile = (file) => {
+                    return new Promise((resolve, reject) => {
+                        const formData = new FormData();
+                        formData.append('session_id', sessionId);
+                        formData.append('files', file); 
+                        
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', '/upload', true);
+                        
+                        let lastLoaded = 0;
+                        
+                        xhr.upload.onprogress = (e) => {
+                            if (e.lengthComputable) {
+                                const diff = e.loaded - lastLoaded;
+                                loadedBytes += diff;
+                                lastLoaded = e.loaded;
+                                
+                                // Update Global Bar
+                                const percent = Math.min(100, (loadedBytes / totalBytes) * 100);
+                                progressBar.style.width = percent + '%';
+                                progressText.innerText = Math.round(percent) + '%';
+                                
+                                // Update Item Status
+                                const itemStatus = document.getElementById(`status-${file.uid}`);
+                                if(itemStatus) itemStatus.innerText = Math.round((e.loaded/e.total)*100) + '%';
+                            }
+                        };
+                        
+                        xhr.onload = () => {
+                            if (xhr.status === 200) {
+                                // Update UI to Checkmark
+                                const spinner = document.getElementById(`spinner-${file.uid}`);
+                                if(spinner) {
+                                    const parentDiv = spinner.parentElement;
+                                    const response = JSON.parse(xhr.responseText);
+                                    const serverFilename = response.files[0] || file.name;
+                                    
+                                    let actionButtons = `
+                                        <button onclick="deleteAsset(this, '${serverFilename}')" class="text-slate-500 hover:text-red-500 transition-colors p-1">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        </button>
+                                    `;
+                                    
+                                    parentDiv.innerHTML = `
+                                        <span class="text-green-400 font-bold mr-2 text-[10px]">✓</span>
+                                        <span class="truncate flex-grow text-[10px] text-slate-300">${serverFilename}</span>
+                                        ${actionButtons}
+                                    `;
+                                }
+                                resolve();
+                            } else {
+                                const itemStatus = document.getElementById(`status-${file.uid}`);
+                                if(itemStatus) { itemStatus.innerText = "Err"; itemStatus.className="text-[8px] text-red-500"; }
+                                resolve(); // Resolve anyway to continue queue
+                            }
+                        };
+                        
+                        xhr.onerror = () => {
+                             const itemStatus = document.getElementById(`status-${file.uid}`);
+                             if(itemStatus) { itemStatus.innerText = "Err"; itemStatus.className="text-[8px] text-red-500"; }
+                             resolve();
+                        };
+                        
+                        xhr.send(formData);
+                    });
+                };
+
+                // Sequential batches
+                const batchSize = 3;
+                for (let i = 0; i < files.length; i += batchSize) {
+                    const batch = files.slice(i, i + batchSize);
+                    await Promise.all(batch.map(f => uploadFile(f)));
+                }
+                
+                // Finalize
+                progressText.innerText = 'Complete';
+                progressBar.style.backgroundColor = '#10b981';
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    progressBar.style.width = '0%';
+                    progressBar.style.backgroundColor = '#6366f1'; 
+                }, 2000);
+            });
+        }
+
+        async function saveProject() {
+            const name = document.getElementById('project-name').value;
+            // Capture current state
+            const config = {
+                filters: {
+                    brightness: document.getElementById('brightness').value,
+                    contrast: document.getElementById('contrast').value,
+                    saturation: document.getElementById('saturation').value
+                },
+                text: {
+                    content: document.getElementById('text-content').value,
+                    size: document.getElementById('text-size').value,
+                    x: document.getElementById('text-x').value,
+                    y: document.getElementById('text-y').value,
+                    color: document.getElementById('text-color').value,
+                    rotation: document.getElementById('text-rotation').value
+                },
+                segments: currentSegments // SAVE THE SEGMENTS!
+            };
+            
+            const payload = {
+                name: name,
+                filename: sourceVideoFilename, 
+                thumbnail_url: "",
+                config: config
+            };
+            
+            if (currentProjectId) {
+                payload.project_id = currentProjectId;
+            }
+            
+            try {
+                const res = await apiPost('/save_project', payload);
+                if(res.status === 'success') {
+                    await showAlert("Project saved!", "Success");
+                    if(res.project_id) currentProjectId = res.project_id;
+                }
+            } catch(e) { await showAlert("Save failed", "Error"); }
+        }
+
+        async function deleteAsset(btn, filename) {
+            if(!(await showConfirm(`Delete ${filename}?`))) return;
+            try {
+                const res = await fetch('/delete_asset', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ session_id: sessionId, filename: filename })
+                });
+                if(res.ok) btn.closest('div').remove();
+            } catch(e) { await showAlert("Delete failed", "Error"); }
+        }
+
+        async function deleteProject(e, id, filename) {
+            e.stopPropagation();
+            if(!(await showConfirm("Delete this project?"))) return;
+            try {
+                const res = await fetch('/delete_project', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ project_id: id, filename: filename })
+                });
+                if(res.ok) window.location.reload();
+            } catch(err) { await showAlert("Error deleting project", "Error"); }
+        }
+
+        async function saveProfileChanges() {
+            const newAvatar = tempAvatar || document.getElementById('modal-avatar-preview').src;
+            const newName = document.getElementById('edit-name-input').value;
+            
+            const saveBtn = document.querySelector('#save-cancel-actions button:first-child');
+            const oldText = saveBtn.innerText;
+            saveBtn.innerText = "Saving...";
+            
+            try {
+                const data = await apiPost('/update_profile', { 
+                    avatar_url: newAvatar,
+                    username: newName
+                });
+                
+                // Update Displays
+                document.getElementById('display-name').innerText = data.username;
+                document.getElementById('modal-avatar-preview').src = data.avatar_url;
+                if(document.getElementById('sidebar-avatar')) document.getElementById('sidebar-avatar').src = data.avatar_url;
+                if(document.getElementById('sidebar-username')) document.getElementById('sidebar-username').innerText = data.username;
+                
+                saveBtn.innerText = "Saved!";
+                setTimeout(() => { 
+                    toggleEditMode(); 
+                    saveBtn.innerText = "Save"; 
+                }, 1000);
+            } catch(e) { 
+                await showAlert("Update failed", "Error"); 
+                saveBtn.innerText = oldText;
+            }
+        }
+
+        async function initializeAssembly() {
+            const prompt = document.getElementById('assembly-prompt').value;
+            if(!prompt) return await showAlert('Please enter a prompt', 'Input Required');
+            showLoader('Assembling Video...');
+            try {
+                const data = await apiPost('/assemble', { session_id: sessionId, prompt: prompt });
+                sourceVideoFilename = data.video_filename;
+                finalVideoUrl = data.video_url;
+                currentSegments = data.segment_objects || (data.segments || []).map((url, i) => ({
+                    url: url,
+                    index: i + 1,
+                    filename: url.split('/').pop()
+                }));
+                const video = document.getElementById('source-video');
+                video.src = data.video_url;
+                video.load();
+                document.getElementById('btn-reset-original').classList.remove('hidden');
+                document.getElementById('btn-download-ai-clip').classList.remove('hidden');
+                hideLoader();
+                loadTimeline(currentSegments);
+                switchTab('edit');
+                video.onloadedmetadata = () => { if(video.paused) togglePlay(); };
+            } catch(e) {
+                hideLoader();
+                await showAlert(e.message || 'Assembly failed', 'Error');
+            }
+        }
+
+        async function resetToOriginal() {
+            if(!finalVideoUrl) return await showAlert("No AI video generated yet.", "Error");
+            const video = document.getElementById('source-video');
+            video.src = finalVideoUrl;
+            video.load();
+            video.play();
+            
+            // Optionally clear manual timeline edits or re-highlight all?
+            // For now, just playing the master file is enough.
+        }
+
+        async function downloadAssembledClip() {
+            if (!sourceVideoFilename || !sessionId) return await showAlert("Assemble a video first.", "Wait");
+            window.location.href = `/download_assembled/${sessionId}/${sourceVideoFilename}`;
+        }
+
+        // Helper: Generate Look
+        async function generateLook() {
+             const req = document.getElementById('style-req').value;
+             if(!req) return await showAlert("Please enter a style request", "Input Required");
+             
+             const btn = event.target;
+             const oldText = btn.innerText;
+             btn.innerText = "...";
+             
+             try {
+                 const data = await apiPost('/generate_look', { style_req: req });
+                 if(data.brightness !== undefined) document.getElementById('brightness').value = data.brightness;
+                 if(data.contrast !== undefined) document.getElementById('contrast').value = data.contrast;
+                 if(data.saturation !== undefined) document.getElementById('saturation').value = data.saturation;
+                 if(data.hue !== undefined) document.getElementById('hue').value = data.hue;
+                 if(data.blur !== undefined) document.getElementById('blur').value = data.blur;
+                 if(data.sepia !== undefined) document.getElementById('sepia').value = data.sepia;
+                 if(data.vignette !== undefined) document.getElementById('vignette').value = data.vignette;
+                 
+                 // Trigger redraw
+                 draw();
+                 btn.innerText = "DONE";
+                 setTimeout(() => btn.innerText = oldText, 1000);
+             } catch(e) {
+                 await showAlert("Failed to generate look", "Error");
+                 btn.innerText = oldText;
+             }
+        };
+
+        let mediaRecorder;
+        let recordedChunks = [];
+
+                async function exportVideo() {
+                    if(!sourceVideoFilename) return await showAlert("Assemble a video first.", "Wait");
+        
+                    showLoader("Rendering... 0%");
+        
+                    // 1. Setup Canvas Stream
+                    const canvasStream = canvas.captureStream(30); // 30 FPS
+        
+                    // 2. Setup Audio (Web Audio API)
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const dest = audioCtx.createMediaStreamDestination();
+        
+                    // Connect Video Audio (if not muted)
+                    if (!video.muted && video.src) {
+                        try {
+                            const getStream = video.captureStream || video.mozCaptureStream;
+                            if (getStream) {
+                                const vidStream = getStream.call(video);
+                                if (vidStream && vidStream.getAudioTracks().length > 0) {
+                                    const vidSource = audioCtx.createMediaStreamSource(vidStream);
+                                    vidSource.connect(dest);
+                                }
+                            }
+                        } catch(e) { console.warn("Video audio capture failed", e); }
+                    }
+        
+                    // 3. Combine Streams
+                    const combinedStream = new MediaStream([
+                        ...canvasStream.getVideoTracks(),
+                        ...dest.stream.getAudioTracks()
+                    ]);            
+            // 4. Start Recording
+            const options = { mimeType: 'video/webm; codecs=vp9' };
+            try {
+                mediaRecorder = new MediaRecorder(combinedStream, options);
+            } catch (e) {
+                console.error('Exception while creating MediaRecorder:', e);
+                mediaRecorder = new MediaRecorder(combinedStream); // Fallback
+            }
+            
+            recordedChunks = [];
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) recordedChunks.push(e.data);
+            };
+            
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                document.body.appendChild(a);
+                a.style = 'display: none';
+                a.href = url;
+                a.download = `AI_Edit_${Date.now()}.webm`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                hideLoader();
+            };
+            // Progress tracker
+            const updateProgress = () => {
+                const dur = isNaN(video.duration) ? 0 : video.duration;
+                const pct = dur > 0 ? Math.round((video.currentTime / dur) * 100) : 0;
+                document.getElementById('loader-text').innerText = `Rendering... ${pct}%`;
+            };
+            video.addEventListener('timeupdate', updateProgress);
+
+            // Reset video and play to record
+            video.currentTime = 0;
+            video.removeAttribute('loop'); // More forceful way to disable looping
+            if (audioEl.src) {
+                audioEl.currentTime = 0;
+                audioEl.play();
+            }
+
+            mediaRecorder.start();
+            video.play();
+            isPlaying = true;
+            draw();
+
+            // Stop recording when video ends
+            video.onended = () => {
+                video.removeEventListener('timeupdate', updateProgress);
+                mediaRecorder.stop();
+                video.pause();
+                if (audioEl.src) audioEl.pause();
+                isPlaying = false;
+                video.onended = null; // Clear handler
+                video.setAttribute('loop', ''); // Restore loop attribute
+            };
+        }
+                            // Helper: Download Frames (Segments)
+                            async function downloadFrames() {
+                                if(!currentSegments || currentSegments.length === 0) {
+                                    return await showAlert("No segments available to download.", "Error");
+                                }
+                    
+                                // Extract just the pure filenames, supporting both older string arrays and new objects
+                                const filenames = currentSegments.map(seg => {
+                                    const url = typeof seg === 'string' ? seg : (seg.filename || seg.url);
+                                    return url.split('/').pop();
+                                }).filter(f => f.endsWith('.mp4')).join(',');
+                    
+                                // Trigger download from backend endpoint
+                                window.location.href = `/export_frames/${sessionId}?files=${filenames}`;
+                            }
+        // --- CANVAS ENGINE (Canva-like) ---
+        const canvas = document.getElementById('preview-canvas');
+        const ctx = canvas.getContext('2d');
+        const video = document.getElementById('source-video');
+        let isPlaying = false;
+
+        // Interaction State
+        let selectedObject = null; // { type: 'text', x, y, w, h, rot }
+        let interactionMode = null; // 'move', 'resize-tl', 'resize-br', 'rotate'
+        let dragStart = { x: 0, y: 0 };
+        let initialProps = {};
+
+        function draw() {
+            if(video.paused && video.ended) return;
+            
+            let targetW = 1920; 
+            let targetH = 1080;
+            
+            if (currentRatio === "9:16") { targetW = 1080; targetH = 1920; }
+            else if (currentRatio === "1:1") { targetW = 1080; targetH = 1080; }
+            else if (currentRatio === "4:3") { targetW = 1440; targetH = 1080; }
+            
+            // Adjust canvas visual size to fit container while maintaining aspect ratio
+            const container = canvas.parentElement;
+            const aspect = targetW / targetH;
+            
+            // Set internal resolution
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+            
+            // CSS scaling is handled by 'object-contain' or max-width/height in CSS usually, 
+            // but here we let the browser handle the visual scaling of the canvas element 
+            // since it has no fixed width/height class.
+            
+            // 1. Draw Background & Video
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, targetW, targetH);
+            
+            if(video.videoWidth) {
+                const vw = video.videoWidth;
+                const vh = video.videoHeight;
+                
+                // Scale mode: Cover (Fill entire canvas, crop edges if needed)
+                const scale = Math.max(targetW / vw, targetH / vh);
+                const sw = vw * scale;
+                const sh = vh * scale;
+                const sx = (targetW - sw) / 2;
+                const sy = (targetH - sh) / 2;
+                
+                // Filters
+                const brightness = document.getElementById('brightness').value;
+                const contrast = document.getElementById('contrast').value;
+                const saturation = document.getElementById('saturation').value;
+                const hue = document.getElementById('hue').value;
+                const blur = document.getElementById('blur').value;
+                const sepia = document.getElementById('sepia').value;
+                
+                ctx.filter = `brightness(${100 + parseInt(brightness)}%) contrast(${contrast}%) saturate(${saturation}%) hue-rotate(${hue}deg) blur(${blur}px) sepia(${sepia}%)`;
+                ctx.drawImage(video, sx, sy, sw, sh);
+                ctx.filter = 'none'; 
+                
+                // Vignette (Drawn as an overlay)
+                const vignette = document.getElementById('vignette').value;
+                if (vignette > 0) {
+                    const gradient = ctx.createRadialGradient(targetW/2, targetH/2, 0, targetW/2, targetH/2, Math.max(targetW, targetH)/1.5);
+                    gradient.addColorStop(0, 'rgba(0,0,0,0)');
+                    gradient.addColorStop(1, `rgba(0,0,0,${vignette/100})`);
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, targetW, targetH);
+                } 
+            }
+            
+            // 2. Draw Text Overlay
+            const textContent = document.getElementById('text-content').value;
+            if(textContent) {
+                const size = parseInt(document.getElementById('text-size').value);
+                const xPct = parseFloat(document.getElementById('text-x').value);
+                const yPct = parseFloat(document.getElementById('text-y').value);
+                const rot = parseInt(document.getElementById('text-rotation').value);
+                
+                const scaledSize = (size / 100) * 200; 
+                const posX = targetW * (xPct/100);
+                const posY = targetH * (yPct/100);
+                
+                ctx.save();
+                ctx.translate(posX, posY);
+                ctx.rotate(rot * Math.PI / 180);
+                
+                ctx.font = `bold ${scaledSize}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const metrics = ctx.measureText(textContent);
+                const txtW = metrics.width;
+                const txtH = scaledSize; // Approx height
+                
+                // Update selection bounds for hit testing (centered)
+                selectedObject = { x: posX, y: posY, w: txtW, h: txtH, rot: rot };
+
+                // Draw Text
+                ctx.shadowColor = "black";
+                ctx.shadowBlur = 4;
+                ctx.fillStyle = document.getElementById('text-color').value;
+                ctx.fillText(textContent, 0, 0);
+                ctx.shadowBlur = 0;
+                
+                // 3. Draw UI Handles (if interacting or hovering could go here, but always show for now)
+                // Draw Bounding Box
+                ctx.strokeStyle = "#6366f1"; // Indigo
+                ctx.lineWidth = 3;
+                const pad = 20;
+                ctx.strokeRect(-txtW/2 - pad, -txtH/2 - pad, txtW + pad*2, txtH + pad*2);
+                
+                // Draw Corners (Resize)
+                ctx.fillStyle = "white";
+                const r = 8;
+                // Top-Left
+                ctx.beginPath(); ctx.arc(-txtW/2 - pad, -txtH/2 - pad, r, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+                // Top-Right
+                ctx.beginPath(); ctx.arc(txtW/2 + pad, -txtH/2 - pad, r, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+                // Bottom-Left
+                ctx.beginPath(); ctx.arc(-txtW/2 - pad, txtH/2 + pad, r, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+                // Bottom-Right
+                ctx.beginPath(); ctx.arc(txtW/2 + pad, txtH/2 + pad, r, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+                
+                // Draw Rotation Handle
+                ctx.beginPath();
+                ctx.moveTo(0, -txtH/2 - pad);
+                ctx.lineTo(0, -txtH/2 - pad - 40);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, -txtH/2 - pad - 40, r, 0, 2*Math.PI);
+                ctx.fillStyle = "white";
+                ctx.fill(); ctx.stroke();
+
+                ctx.restore();
+            } else {
+                selectedObject = null;
+            }
+
+            if(isPlaying) requestAnimationFrame(draw);
+        }
+
+        // --- Interaction Logic ---
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+        
+        // Helper: Rotate point around center
+        function rotatePoint(px, py, cx, cy, angle) {
+            const rad = angle * Math.PI / 180;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            const nx = (cos * (px - cx)) + (sin * (py - cy)) + cx;
+            const ny = (cos * (py - cy)) - (sin * (px - cx)) + cy;
+            return { x: nx, y: ny };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if(!selectedObject) return;
+            const m = getCanvasCoords(e);
+            
+            // Check Hits (in rotated space)
+            // We rotate the mouse point BACK to un-rotated space relative to object center
+            // to check against axis-aligned boxes
+            const localM = rotatePoint(m.x, m.y, selectedObject.x, selectedObject.y, selectedObject.rot);
+            const dx = localM.x - selectedObject.x;
+            const dy = localM.y - selectedObject.y;
+            const halfW = selectedObject.w / 2 + 20; // +pad
+            const halfH = selectedObject.h / 2 + 20;
+            
+            // Check Rotation Handle
+            if (Math.abs(dx) < 20 && Math.abs(dy - (-halfH - 40)) < 20) {
+                interactionMode = 'rotate';
+            }
+            // Check Resize Handle (Bottom-Right roughly)
+            else if (Math.abs(dx - halfW) < 20 && Math.abs(dy - halfH) < 20) {
+                interactionMode = 'resize';
+            }
+            // Check Move (Inside Box)
+            else if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
+                interactionMode = 'move';
+            } else {
+                return;
+            }
+            
+            dragStart = m;
+            initialProps = {
+                x: parseFloat(document.getElementById('text-x').value),
+                y: parseFloat(document.getElementById('text-y').value),
+                size: parseInt(document.getElementById('text-size').value),
+                rot: parseInt(document.getElementById('text-rotation').value)
+            };
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const m = getCanvasCoords(e);
+            
+            // Cursor Logic (Simple)
+            if(!interactionMode && selectedObject) {
+                const localM = rotatePoint(m.x, m.y, selectedObject.x, selectedObject.y, selectedObject.rot);
+                const dx = localM.x - selectedObject.x;
+                const dy = localM.y - selectedObject.y;
+                const halfW = selectedObject.w / 2 + 20;
+                const halfH = selectedObject.h / 2 + 20;
+                
+                if (Math.abs(dx) < 20 && Math.abs(dy - (-halfH - 40)) < 20) canvas.style.cursor = 'alias'; // Rotate icon
+                else if (Math.abs(dx - halfW) < 20 && Math.abs(dy - halfH) < 20) canvas.style.cursor = 'nwse-resize';
+                else if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) canvas.style.cursor = 'move';
+                else canvas.style.cursor = 'default';
+            }
+
+            if(!interactionMode) return;
+
+            if(interactionMode === 'move') {
+                const dx = m.x - dragStart.x;
+                const dy = m.y - dragStart.y;
+                const newX = initialProps.x + (dx / 19.2); // 1920 / 100
+                const newY = initialProps.y + (dy / 10.8);
+                document.getElementById('text-x').value = newX;
+                document.getElementById('text-y').value = newY;
+            }
+            else if(interactionMode === 'rotate') {
+                // Angle from center to mouse
+                const cx = selectedObject.x; 
+                const cy = selectedObject.y;
+                const angle = Math.atan2(m.y - cy, m.x - cx) * 180 / Math.PI;
+                // Offset by 90 deg because handle is at top
+                document.getElementById('text-rotation').value = angle + 90;
+            }
+            else if(interactionMode === 'resize') {
+                // Distance from center determines scale
+                const distStart = Math.hypot(dragStart.x - selectedObject.x, dragStart.y - selectedObject.y);
+                const distNow = Math.hypot(m.x - selectedObject.x, m.y - selectedObject.y);
+                const ratio = distNow / distStart;
+                let newSize = initialProps.size * ratio;
+                document.getElementById('text-size').value = Math.max(10, Math.min(300, newSize));
+            }
+            
+            draw();
+        });
+
+        canvas.addEventListener('mouseup', () => { interactionMode = null; });
+        canvas.addEventListener('mouseout', () => { interactionMode = null; });
+
+        window.togglePlay = () => {
+            if(video.paused) { 
+                video.play(); 
+                // Audio play logic handled in timeupdate to respect delay
+                isPlaying=true; 
+                draw(); 
+            } else { 
+                video.pause(); 
+                audioEl.pause();
+                isPlaying=false; 
+            }
+        };
+        
+                video.addEventListener('timeupdate', () => {
+                    const dur = isNaN(video.duration) ? 0 : video.duration;
+                    const pct = dur > 0 ? (video.currentTime / dur) * 100 : 0;
+                    document.getElementById('seek-bar').value = pct;
+                    document.getElementById('time-display').innerText =
+                        Math.floor(video.currentTime) + "s / " + Math.floor(dur) + "s";
+        
+                    const playhead = document.getElementById('playhead');
+                    if(playhead) playhead.style.left = pct + '%';            
+            const timelineTime = document.getElementById('timeline-time-display');
+            if(timelineTime) {
+                const mins = Math.floor(video.currentTime / 60).toString().padStart(2, '0');
+                const secs = Math.floor(video.currentTime % 60).toString().padStart(2, '0');
+                timelineTime.innerText = `${mins}:${secs}`;
+            }
+            
+                    });
+            
+                    document.getElementById('seek-bar').addEventListener('input', (e) => {
+                        const dur = isNaN(video.duration) ? 0 : video.duration;
+                        const time = (e.target.value / 100) * dur;
+                        video.currentTime = time;
+                        const playhead = document.getElementById('playhead');
+                        if(playhead) playhead.style.left = e.target.value + '%';
+                        draw();
+                    });
+            
+                    // Input listeners for static redraw
+        ['text-content', 'text-size', 'text-color', 'brightness', 'contrast', 'saturation', 'hue', 'blur', 'sepia', 'vignette'].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.addEventListener('input', () => { if(!isPlaying) draw(); });
+        });
+
+        // Init
+        window.onload = () => {
+            setupUpload();
+            initTimelineRuler();
+            new ResizeObserver(() => initTimelineRuler()).observe(document.getElementById('timeline-container'));
+            
+            // Bind buttons
+            const assembleBtn = document.getElementById('btn-assemble');
+            if(assembleBtn) assembleBtn.onclick = initializeAssembly;
+        };
+
+    </script>
+</body>
+</html>
